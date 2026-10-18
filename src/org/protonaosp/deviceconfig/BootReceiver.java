@@ -25,6 +25,7 @@ public class BootReceiver extends BroadcastReceiver {
     private void updateDefaultConfigs(Context context) {
         updateConfig(context, R.array.configs_base);
         updateConfig(context, R.array.configs_device);
+        updateConfig(context, R.array.configs_product);
     }
 
     private void updateConfig(Context context, int configArray) {

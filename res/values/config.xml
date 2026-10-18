@@ -6,4 +6,6 @@
 <resources>
     <string-array name="configs_base" />
     <string-array name="configs_device" />
+    <!-- Product-level overrides (e.g. vendor/alch3my), applied after configs_device -->
+    <string-array name="configs_product" />
 </resources>
