@@ -16,9 +16,20 @@ public class BootReceiver extends BroadcastReceiver {
 
     @Override
     public void onReceive(Context context, Intent intent) {
+        String action = intent != null ? intent.getAction() : null;
+        if (!Intent.ACTION_BOOT_COMPLETED.equals(action)
+                && !Intent.ACTION_LOCKED_BOOT_COMPLETED.equals(action)) {
+            return;
+        }
+        final PendingResult pendingResult = goAsync();
+        final Context appContext = context.getApplicationContext();
         new Thread(() -> {
-            Log.i(TAG, "Updating device config at boot");
-            updateDefaultConfigs(context);
+            try {
+                Log.i(TAG, "Updating device config at boot");
+                updateDefaultConfigs(appContext);
+            } finally {
+                pendingResult.finish();
+            }
         }).start();
     }
 
@@ -33,16 +44,17 @@ public class BootReceiver extends BroadcastReceiver {
         String[] rawProperties = context.getResources().getStringArray(configArray);
         for (String property : rawProperties) {
             // Format: namespace/key=value
-            String[] kv = property.split("=");
+            String[] kv = property.split("=", 2);
             String fullKey = kv[0];
-            String[] nsKey = fullKey.split("/");
+            String[] nsKey = fullKey.split("/", 2);
+            if (nsKey.length < 2) {
+                Log.w(TAG, "Skipping malformed config entry: " + property);
+                continue;
+            }
 
             String namespace = nsKey[0];
             String key = nsKey[1];
-            String value = "";
-            if (kv.length > 1) {
-                value = kv[1];
-            }
+            String value = kv.length > 1 ? kv[1] : "";
 
             DeviceConfig.setProperty(namespace, key, value, true);
         }
